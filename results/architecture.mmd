@@ -1,0 +1,19 @@
+flowchart LR
+    U([Пользователь<br/>консоль]) --> APP[app.py<br/>интерфейс: вопрос, stats, clear]
+    APP --> P[RAGPipeline<br/>rag_pipeline.py]
+    P -->|1. sha256 вопроса| C[(SQLite-кеш<br/>api_rag_cache.db)]
+    C -->|попадание<br/>0,02 с| P
+    P -->|2. поиск top-3<br/>косинусная близость| V[VectorStore<br/>ChromaDB<br/>15 чанков]
+    V -.->|эмбеддинги<br/>text-embedding-3-small| API[(OpenAI-совместимый API<br/>ProxyAPI)]
+    P -->|3. промпт: контекст + вопрос| L[LLM gpt-4o-mini<br/>temperature 0.3]
+    L -->|4. ответ| P
+    P -->|5. сохранение ответа| C
+    P -->|ответ и источники| APP
+    E[evaluate_ragas.py<br/>5 вопросов + эталоны] -.-> P
+    E -.-> R[RAGAS 0.4.4<br/>Faithfulness, Context Precision<br/>LLM-судья gpt-4o-mini]
+    DOCS[[data/docs.txt<br/>документация]] -->|загрузка при первом старте| V
+    GT[[data/ground_truths.json]] -.-> E
+    classDef ext fill:#FBE5D6,stroke:#C55A11;
+    classDef store fill:#DCE6F1,stroke:#1F4E79;
+    class API,L,R ext;
+    class C,V,DOCS,GT store;

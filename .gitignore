@@ -1,0 +1,10 @@
+.env
+venv/
+venv_py311/
+chroma_db/
+cache.json
+api_rag_cache.db
+rag_cache.db
+__pycache__/
+*.orig
+*.pyc
